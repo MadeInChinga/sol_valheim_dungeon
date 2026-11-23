@@ -6,7 +6,7 @@ modId="sol_valheim"
 version="${mod_version}"
 displayName="SOL: Valheim"
 authors="vice, txnimc, AbyssLasea"
-description="Food variety grants temporary health and regeneration, inspired by Valheim."
+description="Food gives you extra hearts and helps you heal. Combine different foods in one meal, like in Valheim."
 [[dependencies.sol_valheim]]
 modId="forge"
 mandatory=true

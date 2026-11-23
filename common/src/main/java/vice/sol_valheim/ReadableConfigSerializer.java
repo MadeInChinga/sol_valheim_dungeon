@@ -1,19 +1,24 @@
 package vice.sol_valheim;
 
-import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Jankson;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.serializer.ConfigSerializer;
 import me.shedaniel.autoconfig.util.Utils;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Jankson;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.JsonGrammar;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.JsonPrimitive;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** JSON5 input with compact float values and constructor defaults for missing settings. */
 public final class ReadableConfigSerializer<T extends ConfigData> implements ConfigSerializer<T> {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Gson GSON = new Gson();
+    // Keep floats at their original precision (0.2 instead of 0.20000000298023224).
+    private static final Jankson WRITER = Jankson.builder()
+            .registerSerializer(Float.class, (value, marshaller) -> new JsonPrimitive(value))
+            .build();
     private final Path path;
     private final Class<T> configClass;
 
@@ -41,7 +46,7 @@ public final class ReadableConfigSerializer<T extends ConfigData> implements Con
     @Override public void serialize(T config) throws SerializationException {
         try {
             Files.createDirectories(path.toAbsolutePath().getParent());
-            Files.writeString(path, GSON.toJson(config) + System.lineSeparator());
+            Files.writeString(path, WRITER.toJson(config).toJson(JsonGrammar.JSON5) + System.lineSeparator());
         } catch (Exception exception) {
             throw new SerializationException(exception);
         }

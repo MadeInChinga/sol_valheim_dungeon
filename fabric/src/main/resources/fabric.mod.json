@@ -3,7 +3,7 @@
   "id": "sol_valheim",
   "version": "${version}",
   "name": "SOL: Valheim",
-  "description": "Food variety grants temporary health and regeneration, inspired by Valheim.",
+  "description": "Food gives you extra hearts and helps you heal. Combine different foods in one meal, like in Valheim.",
   "authors": [
     "vice",
     "txnimc",

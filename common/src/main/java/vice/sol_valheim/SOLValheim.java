@@ -80,7 +80,7 @@ public final class SOLValheim {
         var food = ModConfig.getFoodConfig(stack, player);
         if (food == null) return;
         tooltip.add(Component.translatable("tooltip.sol_valheim.hearts", number(food.getHearts() / 2f)).withStyle(ChatFormatting.RED));
-        tooltip.add(Component.translatable("tooltip.sol_valheim.regen", number(food.getHealthRegen())).withStyle(ChatFormatting.DARK_RED));
+        tooltip.add(Component.translatable("tooltip.sol_valheim.regen", String.format(Locale.ROOT, "%.2f", food.getHealthRegen())).withStyle(ChatFormatting.DARK_RED));
         tooltip.add(Component.translatable("tooltip.sol_valheim.duration", number(food.getTime() / 1200f)).withStyle(ChatFormatting.GOLD));
         for (var effect : food.extraEffects) {
             var holder = effect.getEffect();

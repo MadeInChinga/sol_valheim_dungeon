@@ -20,13 +20,13 @@ dependencies {
     modCompileOnly "com.terraformersmc:modmenu:${legacy ? '7.2.2' : '11.0.3'}"
 }
 sourceSets.main {
-    java.srcDirs = [rootProject.file('common/src/main/java'),
-                    rootProject.file("common/src/versions/${targetMinecraft}/java"),
-                    rootProject.file('fabric/src/main/java'),
-                    rootProject.file("fabric/src/versions/${targetMinecraft}/java")]
-    resources.srcDirs = [rootProject.file('common/src/main/resources'),
-                         rootProject.file("common/src/versions/${targetMinecraft}/resources"),
-                         rootProject.file('fabric/src/main/resources')]
+    java.srcDirs += [rootProject.file('common/src/main/java'), file('../common/src/main/java'),
+                     rootProject.file('fabric/src/main/java')]
+    resources.srcDirs += [rootProject.file('common/src/main/resources'), file('../common/src/main/resources'),
+                          rootProject.file('fabric/src/main/resources')]
+}
+if (!legacy) {
+    loom.runs.configureEach { runDir project.relativePath(rootProject.file('fabric/run')) }
 }
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

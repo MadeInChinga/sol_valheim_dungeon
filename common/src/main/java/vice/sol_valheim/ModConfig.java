@@ -4,6 +4,7 @@ import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import me.shedaniel.autoconfig.serializer.PartitioningSerializer;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Comment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
@@ -171,64 +172,95 @@ public class ModConfig extends PartitioningSerializer.GlobalData {
     @Config(name = "common")
     public static final class Common implements ConfigData {
 
+        @Comment("Base food duration in seconds. At 180, bread lasts 9 minutes. See foodConfigs for the formula.")
         @ConfigEntry.Gui.Tooltip()
         public int defaultTimer = 180;
 
+        @Comment("Ticks between heals = round(5 × regenSpeedModifier), minimum 1. Set to 2 to heal half as often as at 1.")
         @ConfigEntry.Gui.Tooltip()
         public float regenSpeedModifier = 1f;
 
+        @Comment("Wait this many ticks after taking damage before healing. 200 ticks = 10 seconds.")
         @ConfigEntry.Gui.Tooltip()
         public int regenDelay = 20 * 10;
 
+        @Comment("Seconds you can sprint with an empty stomach after spawning.")
         @ConfigEntry.Gui.Tooltip()
         public int respawnGracePeriod = 60 * 5;
 
+        @Comment("Keep food and drinks on death. When off, anything below 20% expires. The rest keep one fifth of their remaining time.")
         @ConfigEntry.Gui.Tooltip()
         public boolean keepFoodOnDeath = false;
 
+        @Comment("Speed bonus at 10 hearts from starting health and food combined. 0.2 adds 20%. Set to 0 to turn it off.")
         @ConfigEntry.Gui.Tooltip()
         public float speedBoost = 0.20f;
 
+        @Comment("Hearts you have on an empty stomach (1 to 20, up to maxHealth).")
         @ConfigEntry.Gui.Tooltip()
         public int startingHealth = 3;
 
+        @Comment("Heart limit from starting health and food combined. Other mods can add hearts above it.")
         @ConfigEntry.Gui.Tooltip()
         public int maxHealth = 30;
 
+        @Comment("Food and drink slots (2 to 5). Only one can hold a drink.")
         @ConfigEntry.Gui.Tooltip()
         public int maxSlots = 3;
 
+        @Comment("At 0.2, you can replace a food below 20% of its starting time. You can always replace it in the last minute.")
         @ConfigEntry.Gui.Tooltip()
         public float eatAgainPercentage = 0.2F;
 
+        @Comment("An active drink boosts hearts from your whole meal and total healing. 0.1 adds 10%.")
         @ConfigEntry.Gui.Tooltip()
         public float drinkSlotFoodEffectivenessBonus = 0.10F;
 
+        @Comment("Subtract the time skipped by sleep from food and drink timers.")
         @ConfigEntry.Gui.Tooltip()
         public boolean passTicksDuringNight = true;
 
+        @Comment("Spend remaining food time when an action consumes hunger or causes exhaustion.")
         @ConfigEntry.Gui.Tooltip()
         public boolean convertHungerCosts = true;
 
+        @Comment("Seconds to spend per hunger point (half a drumstick). Active slots share the cost. Set to 0 to turn it off.")
         @ConfigEntry.Gui.Tooltip()
         public float hungerSecondsPerPoint = 60f;
 
+        @Comment("Seconds to spend per 4 exhaustion points from actions like sprinting and mining. Set to 0 to turn it off.")
         @ConfigEntry.Gui.Tooltip()
         public float exhaustionSecondsPerPoint = 10f;
 
+        @Comment("Higher values reduce the cost as food wears off. At 0.5, a slot with a quarter of its time left pays half its share. At 0 it pays the full share.")
         @ConfigEntry.Gui.Tooltip()
         public float hungerConsumptionExponent = 0.5f;
 
+        @Comment("Include the drink slot when splitting hunger and exhaustion costs.")
         @ConfigEntry.Gui.Tooltip()
         public boolean hungerConsumesDrinks = true;
 
+        @Comment("These items use no slot and give no food bonus. Enter an item ID like minecraft:apple or a tag starting with #. The sol_valheim:excluded_foods tag also applies.")
         @ConfigEntry.Gui.Tooltip()
         public List<String> foodBlacklist = new ArrayList<>();
 
         @ConfigEntry.Gui.Excluded
         transient FoodExclusions.Rules exclusionRules;
 
-        @ConfigEntry.Gui.Tooltip(count = 5)
+        @Comment("""
+                Edit the food by item ID, then run /sol_valheim reload.
+                nutrition adds that many HP to max health, with a minimum of 2 HP (1 heart).
+
+                Starting seconds = defaultTimer × nutrition × saturationModifier, with a minimum of 300.
+                Bread (nutrition 5, defaultTimer 180) lasts 9 minutes at 0.6 or 18 minutes at 1.2.
+
+                Regeneration per food or drink = nutrition × 0.1 × healthRegenModifier, limited to 0.25–2.
+                Add the active foods and drink to a base of 0.25. With a drink, multiply by (1 + drinkSlotFoodEffectivenessBonus).
+                Each heal gives that total / 20 HP. At the default interval (5 ticks), bread alone gives
+                0.15 HP/second with healthRegenModifier = 1, or 0.25 HP/second with it set to 2.
+
+                Set useStackFoodValues to false to use fixed values for every stack of this item.
+                For Speed I lasting half the food timer, add {"ID": "minecraft:speed", "duration": 0.5, "amplifier": 1} to extraEffects.""")
         @ConfigEntry.Gui.Excluded
         public Map<String, FoodConfig> foodConfigs = new LinkedHashMap<>();
 
@@ -289,27 +321,33 @@ public class ModConfig extends PartitioningSerializer.GlobalData {
 
     @Config(name = "client")
     public static final class Client implements ConfigData {
+        @Comment("Use larger icons in the food bar.")
         @ConfigEntry.Gui.Tooltip
-
         public boolean useLargeIcons = true;
 
+        @Comment("Show the time left as a bar. Turn off to show minutes or seconds.")
         @ConfigEntry.Gui.Tooltip
         public boolean useProgressBar = true;
 
+        @Comment("Top slot border color, including opacity. Use the color picker in Display settings.")
         @ConfigEntry.ColorPicker(allowAlpha = true)
         @ConfigEntry.Gui.Tooltip
         public int slotBorderTopColor = 0x505000FF;
 
+        @Comment("Bottom slot border color. Match the top color for a solid border.")
         @ConfigEntry.ColorPicker(allowAlpha = true)
         @ConfigEntry.Gui.Tooltip
         public int slotBorderBottomColor = 0x5028007F;
 
+        @Comment("Use the position below. Choose Move food bar in the settings to place it.")
         @ConfigEntry.Gui.Tooltip
         public boolean customHudPosition = false;
 
+        @Comment("Horizontal position with customHudPosition enabled. 0 is the left edge, 1 is the right.")
         @ConfigEntry.Gui.Excluded
         public float hudPositionX = 0.5f;
 
+        @Comment("Vertical position with customHudPosition enabled. 0 is the top edge, 1 is the bottom.")
         @ConfigEntry.Gui.Excluded
         public float hudPositionY = 1f;
     }
