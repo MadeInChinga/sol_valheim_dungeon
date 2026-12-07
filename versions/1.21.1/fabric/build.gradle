@@ -1,5 +1,0 @@
-plugins {
-    id 'fabric-loom'
-}
-ext.targetMinecraft = '1.21.1'
-apply from: rootProject.file('gradle/fabric.gradle')

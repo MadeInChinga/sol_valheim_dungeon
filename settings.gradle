@@ -6,7 +6,5 @@ pluginManagement {
     }
 }
 plugins { id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' }
-rootProject.name = 'sol_valheim'
-include 'neoforge', 'forge', 'fabric', 'fabric1201'
-project(':fabric').projectDir = file('versions/1.21.1/fabric')
-project(':fabric1201').projectDir = file('versions/1.20.1/fabric')
+rootProject.name = 'sol_valheim_dungeon'
+include 'neoforge', 'fabric'

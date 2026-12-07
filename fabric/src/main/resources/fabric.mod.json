@@ -1,39 +1,31 @@
 {
   "schemaVersion": 1,
-  "id": "sol_valheim",
-  "version": "${version}",
-  "name": "SOL: Valheim",
-  "description": "Food gives you extra hearts and helps you heal. Combine different foods in one meal, like in Valheim.",
-  "authors": [
-    "vice",
-    "txnimc",
-    "AbyssLasea"
-  ],
-  "license": "LGPL-3.0-or-later",
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "icon": "assets/${mod_id}/icon.png",
+  "description": "${mod_description}",
+  "authors": ["Exers"],
+  "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "vice.sol_valheim.fabric.FabricInitializer"
-    ],
-    "client": [
-      "vice.sol_valheim.fabric.FabricClientInitializer"
-    ],
-    "modmenu": [
-      "vice.sol_valheim.fabric.ModMenuIntegration"
-    ]
+    "main": ["com.solvalheimdungeon.fabric.SolValheimDungeonFabric"],
+    "client": ["com.solvalheimdungeon.fabric.SolValheimDungeonFabricClient"]
   },
   "mixins": [
-    "sol_valheim-common.mixins.json",
-    "sol_valheim.mixins.json"
+    "${mod_id}-common.mixins.json",
+    "${mod_id}-fabric.mixins.json"
   ],
   "depends": {
     "minecraft": "${minecraft_version}",
-    "fabricloader": ">=${fabric_loader}",
-    "java": ">=${java_version}",
+    "fabricloader": ">=${fabric_loader_version}",
+    "java": ">=21",
     "fabric-api": "*",
-    "cloth-config": "*"
+    "slateconfig": "${slateconfig_range}"
   },
-  "suggests": {
-    "modmenu": "*"
+  "breaks": {
+    "sol_valheim": "*",
+    "sol_valheim_reforged": "*",
+    "solcarrot": "*"
   }
 }

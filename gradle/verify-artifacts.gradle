@@ -6,18 +6,18 @@ tasks.register('verifyArtifacts') {
     dependsOn 'collectJars'
     inputs.dir layout.buildDirectory.dir('distributions')
     doLast {
+        def modId = project.mod_id
+        def minecraft = project.minecraft_version
         def targets = [
-            ['fabric', '1.21.1', 65, 'fabric.mod.json'],
-            ['neoforge', '1.21.1', 65, 'META-INF/neoforge.mods.toml'],
-            ['fabric', '1.20.1', 61, 'fabric.mod.json'],
-            ['forge', '1.20.1', 61, 'META-INF/mods.toml']
+            ['neoforge', 'META-INF/neoforge.mods.toml', ["${modId}-common.mixins.json", "${modId}-neoforge.mixins.json"]],
+            ['fabric', 'fabric.mod.json', ["${modId}-common.mixins.json", "${modId}-fabric.mixins.json"]]
         ]
         def directory = layout.buildDirectory.dir('distributions').get().asFile
-        def expectedNames = targets.collect { "sol_valheim-${it[0]}-${it[1]}-${project.version}.jar".toString() } as Set
-        if ((directory.listFiles().findAll { it.name.endsWith('.jar') }.collect { it.name } as Set) != expectedNames)
-            throw new GradleException('Expected exactly four release jars in build/distributions')
-        targets.each { loader, minecraft, major, metadata ->
-            def jarFile = new File(directory, "sol_valheim-${loader}-${minecraft}-${project.version}.jar")
+        def expected = targets.collect { "${modId}-${it[0]}-${minecraft}-${project.version}.jar".toString() } as Set
+        def found = directory.listFiles().findAll { it.name.endsWith('.jar') }.collect { it.name } as Set
+        if (found != expected) throw new GradleException("Expected ${expected} in build/distributions, found ${found}")
+        targets.each { loader, metadata, mixinConfigs ->
+            def jarFile = new File(directory, "${modId}-${loader}-${minecraft}-${project.version}.jar")
             new ZipFile(jarFile).withCloseable { zip ->
                 def read = { String name ->
                     def entry = zip.getEntry(name)
@@ -25,49 +25,35 @@ tasks.register('verifyArtifacts') {
                     zip.getInputStream(entry).withCloseable { it.bytes }
                 }
                 def info = new String(read(metadata), 'UTF-8')
-                def tagDirectory = minecraft == '1.20.1' ? 'items' : 'item'
-                def exclusions = new JsonSlurper().parseText(new String(read("data/sol_valheim/tags/${tagDirectory}/excluded_foods.json"), 'UTF-8'))
-                if (exclusions.replace || exclusions.values != [])
-                    throw new GradleException("${jarFile.name}: default food exclusion tag must be empty and additive")
-                def functionDirectory = minecraft == '1.20.1' ? 'functions' : 'function'
-                ['full_enter', 'full_tick', 'full_exit'].each { hook ->
-                    def tag = new JsonSlurper().parseText(new String(read("data/sol_valheim/tags/${functionDirectory}/${hook}.json"), 'UTF-8'))
-                    if (tag.replace || tag.values != [])
-                        throw new GradleException("${jarFile.name}: default fullness hooks must be empty and additive")
-                }
-                read('vice/sol_valheim/FoodApi.class')
-                if (info.contains('${') || !info.contains(project.version.toString()) || !info.contains(minecraft))
-                    throw new GradleException("${jarFile.name}: incorrect or unexpanded metadata")
-                def mixinConfigs = ['sol_valheim-common.mixins.json']
+                if (info.contains('${') || !info.contains(project.version.toString()))
+                    throw new GradleException("${jarFile.name}: metadata was not expanded")
+                read('LICENSE')
+                read("assets/${modId}/icon.png")
+                read("assets/${modId}/lang/en_us.json")
+                // Slate Config travels inside the jar so the mod can load its settings.
+                def slate = "slateconfig-${loader}-${minecraft}-${project.slateconfig_version}.jar"
+                read(loader == 'neoforge' ? "META-INF/jarjar/${slate}" : "META-INF/jars/${slate}")
+                if (loader == 'neoforge' && !new String(read('META-INF/jarjar/metadata.json'), 'UTF-8').contains(slate))
+                    throw new GradleException("${jarFile.name}: jar-in-jar metadata does not list ${slate}")
+                if (loader == 'fabric' && !info.contains("META-INF/jars/${slate}"))
+                    throw new GradleException("${jarFile.name}: fabric.mod.json does not list ${slate}")
                 if (loader == 'fabric') {
                     def mod = new JsonSlurper().parseText(info)
-                    if (mod.depends.minecraft != minecraft)
-                        throw new GradleException("${jarFile.name}: wrong Minecraft dependency")
                     mod.entrypoints.values().flatten().each { read(it.replace('.', '/') + '.class') }
-                    mixinConfigs.add('sol_valheim.mixins.json')
-                    def playerMixin = new String(read('vice/sol_valheim/mixin/PlayerEntityMixin.class'), 'ISO-8859-1')
+                    def playerMixin = new String(read('com/solvalheimdungeon/mixin/PlayerMixin.class'), 'ISO-8859-1')
                     if (!playerMixin.contains('net/minecraft/class_1657'))
                         throw new GradleException("${jarFile.name}: Fabric jar was not remapped to intermediary")
                 }
                 mixinConfigs.each { name ->
                     def config = new JsonSlurper().parseText(new String(read(name), 'UTF-8'))
-                    if (config.compatibilityLevel != (major == 61 ? 'JAVA_17' : 'JAVA_21'))
-                        throw new GradleException("${jarFile.name}: wrong Mixin Java level")
-                    (config.mixins + config.client).each { read((config.package + '.' + it).replace('.', '/') + '.class') }
-                    if (loader == 'forge') {
-                        def refmap = new JsonSlurper().parseText(new String(read(config.refmap), 'UTF-8'))
-                        if (!refmap.data.searge) throw new GradleException("${jarFile.name}: missing SRG refmap")
+                    ((config.mixins ?: []) + (config.client ?: [])).each {
+                        read((config.package + '.' + it).replace('.', '/') + '.class')
                     }
                 }
                 zip.entries().each { entry ->
-                    if (entry.name.endsWith('.class')) {
-                        def bytes = read(entry.name)
-                        int classMajor = ((bytes[6] & 0xff) << 8) | (bytes[7] & 0xff)
-                        if (classMajor != major) throw new GradleException("${jarFile.name}: incompatible Java class ${entry.name}")
-                        ['fabric', 'forge', 'neoforge'].findAll { it != loader }.each { foreignLoader ->
-                            if (entry.name.startsWith("vice/sol_valheim/${foreignLoader}/"))
-                                throw new GradleException("${jarFile.name}: contains another loader's classes")
-                        }
+                    ['fabric', 'neoforge'].findAll { it != loader }.each { other ->
+                        if (entry.name.startsWith("com/solvalheimdungeon/${other}/"))
+                            throw new GradleException("${jarFile.name}: contains ${other} classes")
                     }
                 }
             }

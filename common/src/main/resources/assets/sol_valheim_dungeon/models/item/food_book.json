@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "sol_valheim_dungeon:item/food_book"
+  }
+}

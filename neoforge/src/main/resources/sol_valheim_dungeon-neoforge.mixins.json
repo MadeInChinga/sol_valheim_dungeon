@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.solvalheimdungeon.neoforge.compat.ares",
+  "plugin": "com.solvalheimdungeon.neoforge.compat.AresMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AresHudCompatManagerMixin",
+    "AresUISetupScreenMixin",
+    "FinalityHudRendererMixin",
+    "HudConfigMixin",
+    "SolValheimCompatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

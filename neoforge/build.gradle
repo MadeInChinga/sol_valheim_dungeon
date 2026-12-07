@@ -2,38 +2,58 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev'
 }
-version = rootProject.mod_version
-group = rootProject.group
-base { archivesName = 'sol_valheim-neoforge-1.21.1' }
+version = mod_version
+group = mod_group_id
+base { archivesName = "${mod_id}-neoforge-${minecraft_version}" }
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(21)
     withSourcesJar()
 }
 repositories {
-    mavenCentral()
-    maven { url = 'https://maven.shedaniel.me/' }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'CurseMaven'
+                url = 'https://cursemaven.com'
+            }
+        }
+        filter { includeGroup 'curse.maven' }
+    }
+    mavenLocal { content { includeGroup 'com.slateconfig' } }
 }
 sourceSets.main {
-    java.srcDirs += [rootProject.file('common/src/main/java'), rootProject.file('versions/1.21.1/common/src/main/java')]
-    resources.srcDirs += [rootProject.file('common/src/main/resources'), rootProject.file('versions/1.21.1/common/src/main/resources')]
+    java.srcDirs += [rootProject.file('common/src/main/java')]
+    resources.srcDirs += [rootProject.file('common/src/main/resources')]
 }
 neoForge {
-    version = project.neo_version
+    version = neo_version
     runs {
         configureEach { gameDirectory = rootProject.layout.projectDirectory.dir('run') }
         client { client() }
         server { server(); programArgument '--nogui' }
     }
-    mods { sol_valheim { sourceSet sourceSets.main } }
+    mods { "${mod_id}" { sourceSet sourceSets.main } }
 }
 dependencies {
-    implementation "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+    compileOnly "curse.maven:ares-hud-1477275:${ares_hud_file}"
+    jarJar(implementation("com.slateconfig:slateconfig-neoforge-${minecraft_version}")) {
+        version {
+            strictly slateconfig_neoforge_range
+            prefer slateconfig_version
+        }
+    }
 }
+// LGPL: every jar carries the license text.
+tasks.named('jar') { from(rootProject.file('LICENSE')) }
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
 }
 processResources {
-    inputs.property 'mod_version', project.version
-    filesMatching('META-INF/neoforge.mods.toml') { expand mod_version: project.version }
+    def props = [mod_id: mod_id, mod_name: mod_name, mod_version: project.version, mod_authors: mod_authors,
+                 mod_license: mod_license, mod_description: mod_description,
+                 neo_version_range: neo_version_range, ares_hud_version_range: ares_hud_version_range,
+                 slateconfig_range: slateconfig_neoforge_range]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }

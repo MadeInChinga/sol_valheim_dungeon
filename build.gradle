@@ -1,25 +1,50 @@
+import com.diffplug.spotless.LineEnding
+
 plugins {
     id 'base'
     id 'net.neoforged.moddev' version '2.0.144' apply false
-    id 'net.neoforged.moddev.legacyforge' version '2.0.144' apply false
     id 'fabric-loom' version '1.14.10' apply false
+    id 'com.diffplug.spotless' version '8.10.4'
 }
 version = mod_version
-group = 'vice.sol_valheim'
+group = mod_group_id
 
-// Collect installable jars after loader-specific remapping completes.
+allprojects {
+    apply plugin: 'com.diffplug.spotless'
+    repositories {
+        mavenCentral()
+    }
+    spotless {
+        enforceCheck = false
+        lineEndings = LineEnding.UNIX
+    }
+}
+
+spotless {
+    java {
+        target 'common/src/**/*.java'
+        palantirJavaFormat('2.102.0')
+        toggleOffOn()
+    }
+}
+
+subprojects {
+    spotless {
+        java {
+            target 'src/**/*.java'
+            palantirJavaFormat('2.102.0')
+            toggleOffOn()
+        }
+    }
+}
+
+// Both loader jars side by side, after Loom has remapped the Fabric one.
 tasks.register('collectJars', Sync) {
-    dependsOn ':neoforge:build', ':fabric:build', ':fabric1201:build', ':forge:build'
+    dependsOn ':neoforge:build', ':fabric:build'
     into layout.buildDirectory.dir('distributions')
     from(provider { project(':neoforge').tasks.named('jar').get().archiveFile.get() })
     from(provider { project(':fabric').tasks.named('remapJar').get().archiveFile.get() })
-    from(provider { project(':fabric1201').tasks.named('remapJar').get().archiveFile.get() })
-    from(provider { project(':forge').tasks.named('reobfJar').get().archiveFile.get() })
 }
 apply from: 'gradle/verify-artifacts.gradle'
 tasks.named('assemble') { dependsOn 'collectJars' }
 tasks.named('check') { dependsOn 'verifyArtifacts' }
-
-// The root run tasks have historically launched NeoForge.
-tasks.register('runClient') { dependsOn ':neoforge:runClient' }
-tasks.register('runServer') { dependsOn ':neoforge:runServer' }
