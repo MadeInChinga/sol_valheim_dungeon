@@ -1,15 +1,13 @@
 # Spice Of Life: Valheim Dungeon Edition
 
-Valheim style food for Minecraft 1.21.1 on NeoForge and Fabric
+Is a blend of SoL: Carrot Edition + SoL: Valheim, these two systems make a perfect fit together to encourage food variety as well as focusing some progress in trying such food variety, addittionally, Dungeon Edition has built-in support for two big magic mods, Iron's Spells 'n Spellbooks and Spell Engine, making it ideal for RPG modpacks with such mods that want to avoid constant repetitive food management and turn it into a fun, rewarding and adventure compatible system.
 
-Hunger is replaced by three food slots where each active food raises your max health and speeds up health regeneration until its timer runs out.
+# Food System:
 
-## How It Plays
-
-- **Three food slots:** eating a food fills an empty slot or resets its timer if you already have it active, and once all three slots are full you have to wait for one to expire before eating something else
-- **Food bonuses:** each food adds its nutrition as max health, cuts `nutrition * 5` ticks off your regen interval, and lasts `saturation * foodDuration * 10` ticks (+20% for items stacking to 16 or less), clamped between 5 and 60 minutes
+- **Food bonuses:** Vanilla saturation/hunger system is removed, instead food acts as the main source of health regeneration as well as hit points themselves, from a general rule, the rarer and more ingredients in a food, the more hit points and health regen it will have
+- - **Three food slots:** Only 3 slots can be active at a time, the total sum of them will result in the bonus value, foods like an enchanted golden apple with buff effects can still be eaten even with the 3 slots full to get only the effects.
 - **Eating heals:** new foods heal by their nutrition value, while refreshing an active slot only heals if `refreshHeals` is turned on
-- **Max health:** food adds on top of `baseHealth` up to `totalHealth` via attribute modifiers so gear and other mods still stack, and losing a slot only clamps your health down to the new max
+- **Max health:** food adds on top of `baseHealth` up to `totalHealth` via attribute modifiers so gear and other mods still stack, and losing a slot only clamps your health down to the new max (recommended to add a mod like attributefix)
 - **Regeneration:** heals 1 health point every `baseRegenRate` ticks minus active food bonuses (at most once every 10 ticks), pausing for `regenCooldown` ticks after damage while vanilla hunger regen stays off
 - **Spoiled food:** items in `#sol_valheim_dungeon:spoiled_food` (`minecraft:rotten_flesh` by default) clear all slots, add a 30 second cooldown, and deal 1 starvation damage
 - **Cake and feasts:** placed blocks in `#sol_valheim_dungeon:sliceable_food` heal 4 health points whenever you take a slice or serving
@@ -17,13 +15,13 @@ Hunger is replaced by three food slots where each active food raises your max he
 
 ## Food Variety
 
-Every unique food you eat gets tracked permanently so hitting milestones unlocks variety tiers with permanent bonuses across deaths and relogs.
+Every unique food you eat adds a point for a milestone, achieveing a milestone gives permanent attributes buffs like hit points.
 
-- **What counts:** foods need at least `variety.minimumFoodValue` nutrition (5 by default) and have to pass the whitelist or blacklist, while spoiled food and `#sol_valheim_dungeon:not_food` never count (weaker foods are still saved so lowering the minimum later counts them)
+- **Unique foods:** foods need at least `variety.minimumFoodValue` nutrition (5 by default) and have to pass the whitelist or blacklist, while spoiled food and `#sol_valheim_dungeon:not_food` never count
 - **Tiers:** `variety.tiers` sets how many unique foods each tier takes (5 to 55 in steps of 5 by default) and you can add as many thresholds as you want in any order
 - **Default rewards per tier:** +4 max health (2 hearts), +1% total attack damage, and +2% spell power for Iron's Spells 'n Spellbooks and Spell Engine when installed, all tunable from 0 (off) to 100
 - **Custom rewards:** `varietyRewards.attributesPerTier` scales any attribute per tier, `varietyRewards.attributesAtTier` unlocks a fixed attribute at a tier, and `varietyRewards.effectsAtTier` gives permanent effects starting at a tier
-- **Player feedback:** food tooltips show whether you have eaten an item, new foods spawn particles, and unlocking a tier plays a sound with particles and a message (all toggled individually on the client)
+- **Tooltips:** food tooltips show whether you have eaten an item, new foods spawn particles, and unlocking a tier plays a sound with particles and a message (all toggled individually on the client)
 - **Food Book:** craft it from a book and a carrot to browse eaten and not eaten foods along with your current tier and active bonuses
 - **Coming from Carrot Edition:** remove Spice of Life: Carrot Edition before loading your world so your eaten foods import automatically and its old health bonus gets cleared on your first join (NeoForge drops removed mod data on the next save)
 
@@ -40,7 +38,7 @@ Every unique food you eat gets tracked permanently so hitting milestones unlocks
 
 ## Configuration
 
-Settings run on [Slate Config](https://github.com/MadeInChinga/slate-config) (bundled inside each jar) and can be edited in game from NeoForge's mod list or Fabric's Mod Menu, with server rules editable from the title screen, by a singleplayer/LAN host, or by level 2+ operators and synced live to everyone online.
+Settings run on [Slate Config](https://github.com/MadeInChinga/slate-config) (bundled inside each jar) and can be edited in game from NeoForge's mod list or Fabric's Mod Menu.
 
 Files live at `config/sol_valheim_dungeon-server.toml` and `config/sol_valheim_dungeon-client.toml`, and `/reload` reloads server rules on the fly.
 
@@ -103,6 +101,6 @@ Both loader jars end up in `build/distributions` with Slate Config bundled insid
 
 ## Credits and License
 
-Based on [SOL: Valheim](https://github.com/txnimc/sol_valheim) by vice and txnimc through the [fork by AbyssLasea](https://github.com/RainLasea/sol_valheim) (1.4.7), rewritten by Exers starting 2026-11-27 for Minecraft 1.21.1 on NeoForge and Fabric with Slate Config, Ares HUD integration, and food variety tiers inspired by Spice of Life: Carrot Edition by Cazsius.
+Based on [SOL: Valheim](https://github.com/txnimc/sol_valheim) by vice and txnimc through the [fork by AbyssLasea](https://github.com/RainLasea/sol_valheim) (1.4.7), rewritten by Exers, and food variety tiers inspired by Spice of Life: Carrot Edition by Cazsius.
 
 Licensed under the GNU Lesser General Public License v3.0 or later, see [LICENSE](LICENSE).
